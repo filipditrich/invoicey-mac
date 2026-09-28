@@ -71,7 +71,8 @@ struct InvoiceyDriveCLI {
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     print("Syncing \(root.path) from \(config.resolvedAPIURL.absoluteString) …")
     let client = DriveClient(baseURL: config.resolvedAPIURL, token: stored.value)
-    let result = try await MirrorSynchronizer(client: client, root: root).sync()
+    let index = try await DriveIndexCache.standard().fetch(client: client, force: true)
+    let result = try await MirrorSynchronizer(client: client, root: root).sync(index: index)
     try configStore.update { current in
       current.lastSyncedAt = ISO8601DateFormatter().string(from: Date())
       current.lastError = result.failed > 0 ? "\(result.failed) file(s) failed" : nil

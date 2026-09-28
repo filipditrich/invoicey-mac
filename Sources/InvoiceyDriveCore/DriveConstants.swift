@@ -16,7 +16,8 @@ public enum DriveConstants: Sendable {
   public static let associatedDomainRedirect = URL(string: "https://invoicey.app/drive/oauth")!
   public static let keychainService = "me.ditrich.invoicey.drive"
   public static let keychainAccount = "device-token"
-  public static let pollInterval: TimeInterval = 60
+  /// Past Neon's 5-minute scale-to-zero, so an idle Mac lets compute suspend.
+  public static let pollInterval: TimeInterval = 15 * 60
   public static let pairingTimeout: Duration = .seconds(300)
 
   public static let defaultAPIURL = URL(string: "http://localhost:3000")!

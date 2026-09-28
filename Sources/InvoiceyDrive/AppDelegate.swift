@@ -341,7 +341,7 @@ final class StatusItemController: NSObject {
     }
   }
 
-  func syncNow(origin _: String) async {
+  func syncNow(origin: String) async {
     do {
       let store = try store()
       let config = try store.load()
@@ -355,11 +355,15 @@ final class StatusItemController: NSObject {
       let client = DriveClient(baseURL: config.resolvedAPIURL, token: stored.value)
       lastStatusLine = "Syncing…"
       rebuildMenu()
+      let index = try await DriveIndexCache.standard().fetch(
+        client: client,
+        force: origin != "poll"
+      )
       let result: MirrorSyncResult
       if let root = config.explicitMirrorURL {
-        result = try await MirrorSynchronizer(client: client, root: root).sync()
+        result = try await MirrorSynchronizer(client: client, root: root).sync(index: index)
       } else {
-        result = MirrorSyncResult.counting(try await client.fetchIndex())
+        result = MirrorSyncResult.counting(index)
       }
       try store.update { current in
         current.lastSyncedAt = ISO8601DateFormatter().string(from: Date())

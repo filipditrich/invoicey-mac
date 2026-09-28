@@ -282,7 +282,7 @@ public final class InvoiceyDriveReplicatedExtension: NSObject, NSFileProviderRep
     let config = try configStore.load()
     let token = try tokens.load()
     client = DriveClient(baseURL: config.resolvedAPIURL, token: token?.value)
-    let index = try await client.fetchIndex()
+    let index = try await DriveIndexCache.standard().fetch(client: client, force: false)
     tree = DriveTree(index: index)
   }
 

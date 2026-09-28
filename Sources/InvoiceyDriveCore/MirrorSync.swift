@@ -9,9 +9,8 @@ public struct MirrorSynchronizer: Sendable {
     self.root = root
   }
 
-  public func sync() async throws -> MirrorSyncResult {
+  public func sync(index: DriveIndex) async throws -> MirrorSyncResult {
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-    let index = try await client.fetchIndex()
     var result = MirrorSyncResult(generatedAt: index.generatedAt)
     for item in index.items {
       result.tally(item.displayStatus)
