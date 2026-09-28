@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		004211A8A0644D79804052CE /* AppMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87762CDB9B0C53A5247CE51F /* AppMain.swift */; };
+		0F1566297D9E874DAA2216BD /* DriveIndexCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F7EF9C8B3C1B420F73090EE /* DriveIndexCache.swift */; };
 		1737367BB086DA4F05FDD686 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC72A34F277E4710F423C45A /* Models.swift */; };
 		19C5A13DF38CF3F4C3E0B9FB /* DrivePaths.swift in Sources */ = {isa = PBXBuildFile; fileRef = E442320D51E786B076F64577 /* DrivePaths.swift */; };
 		1C199AF8B1EA6907E849C142 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EBFBB1F85BD9237D73B9906 /* AppDelegate.swift */; };
@@ -100,6 +101,7 @@
 		4E9D69377E4590E3E7715651 /* SHA256File.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SHA256File.swift; sourceTree = "<group>"; };
 		5257F8E9709DEB7598AA7E47 /* ServiceManagement.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ServiceManagement.framework; path = System/Library/Frameworks/ServiceManagement.framework; sourceTree = SDKROOT; };
 		52618B13CB78CC829164B234 /* InvoiceyDriveItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvoiceyDriveItem.swift; sourceTree = "<group>"; };
+		6F7EF9C8B3C1B420F73090EE /* DriveIndexCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveIndexCache.swift; sourceTree = "<group>"; };
 		7399F8079B33DE8AD925FE16 /* InvoiceyDriveProvider.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = InvoiceyDriveProvider.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		7AD3A2E20CD59DB797A4EE48 /* PKCE.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PKCE.swift; sourceTree = "<group>"; };
 		7C91C812D591306EF370378B /* TokenStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenStore.swift; sourceTree = "<group>"; };
@@ -151,6 +153,7 @@
 				21FB2F72D2E949C7278C1A97 /* DriveClient.swift */,
 				D0BC5175C8F34F8A56154F93 /* DriveConstants.swift */,
 				45AB63353296D8E195AF00EA /* DriveError.swift */,
+				6F7EF9C8B3C1B420F73090EE /* DriveIndexCache.swift */,
 				33A44924222ACD2C1F1C80EA /* DriveMenuCopy.swift */,
 				E442320D51E786B076F64577 /* DrivePaths.swift */,
 				0051B8A759A2D5B0EFF5838E /* DriveSession.swift */,
@@ -394,6 +397,7 @@
 				B60694B6737C4F402B702C7C /* DriveClient.swift in Sources */,
 				347AFD00A5108141B19FF26E /* DriveConstants.swift in Sources */,
 				22E9D3375260C8897EDB1FDA /* DriveError.swift in Sources */,
+				0F1566297D9E874DAA2216BD /* DriveIndexCache.swift in Sources */,
 				4277313B1A68B5ACC04F05BF /* DriveMenuCopy.swift in Sources */,
 				19C5A13DF38CF3F4C3E0B9FB /* DrivePaths.swift in Sources */,
 				9BD670B33158BE1D3B4D7965 /* DriveSession.swift in Sources */,
