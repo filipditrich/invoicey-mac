@@ -428,6 +428,32 @@ struct DriveByteSizeTests {
     #expect(node?.byteSize == nil)
   }
 
+  @Test func foldersCarryTheirNewestInvoiceDate() throws {
+    let json = """
+      {"generatedAt":"2026-12-09T10:00:00Z","items":[
+        {"invoiceId":"a","workspaceId":"ws","issuerId":"iss","workspaceName":"Filip",
+         "issuerName":"Ing. Filip Ditrich","layoutRelPath":"2026/faktura_1","pdfSha256":"",
+         "isdocSha256":"","hasIsdoc":false,"includeIsdoc":false,"issuedAt":"2026-01-31T10:00:00Z","docType":"invoice"},
+        {"invoiceId":"b","workspaceId":"ws","issuerId":"iss","workspaceName":"Filip",
+         "issuerName":"Ing. Filip Ditrich","layoutRelPath":"2026/faktura_2","pdfSha256":"",
+         "isdocSha256":"","hasIsdoc":false,"includeIsdoc":false,"issuedAt":"2026-12-02T03:02:13Z","docType":"invoice"},
+        {"invoiceId":"c","workspaceId":"ws","issuerId":"iss","workspaceName":"Filip",
+         "issuerName":"Ing. Filip Ditrich","layoutRelPath":"2025/faktura_3","pdfSha256":"",
+         "isdocSha256":"","hasIsdoc":false,"includeIsdoc":false,"issuedAt":"2025-12-31T10:00:00Z","docType":"invoice"}
+      ]}
+      """
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+    let tree = DriveTree(index: try decoder.decode(DriveIndex.self, from: Data(json.utf8)))
+    let newest = ISO8601DateFormatter().date(from: "2026-12-02T03:02:13Z")
+    #expect(tree.node(for: .workspace("ws"))?.issuedAt == newest)
+    #expect(tree.node(for: .issuer(workspaceId: "ws", issuerId: "iss"))?.issuedAt == newest)
+    #expect(
+      tree.node(for: .directory(workspaceId: "ws", issuerId: "iss", relative: "2025"))?.issuedAt
+        == ISO8601DateFormatter().date(from: "2025-12-31T10:00:00Z")
+    )
+  }
+
   @Test func zeroSizeIsTreatedAsUnknown() throws {
     let node = try tree(sizeField: #","pdfByteSize":0"#)
       .node(for: .file(invoiceId: "inv-103", kind: .pdf))

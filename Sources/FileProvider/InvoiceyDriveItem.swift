@@ -88,7 +88,8 @@ public final class InvoiceyDriveItem: NSObject, NSFileProviderItem {
     let epoch = "3"
     let hash = node.sha256.flatMap { $0.isEmpty ? nil : $0 } ?? "dir:\(node.id.rawValue)"
     let contentSeed = "\(hash)|\(node.byteSize ?? 0)|\(epoch)"
-    let metadataSeed = "\(node.id.rawValue)|\(node.filename)|\(downloadedSize ?? 0)|\(epoch)"
+    let dated = node.issuedAt.map { Int($0.timeIntervalSince1970) } ?? 0
+    let metadataSeed = "\(node.id.rawValue)|\(node.filename)|\(downloadedSize ?? 0)|\(dated)|\(epoch)"
     return NSFileProviderItemVersion(
       contentVersion: Data(contentSeed.utf8),
       metadataVersion: Data(metadataSeed.utf8)

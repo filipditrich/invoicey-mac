@@ -135,7 +135,8 @@ public struct DriveTree: Sendable, Equatable {
         parent: .root,
         filename: DriveConstants.domainDisplayName,
         isDirectory: true,
-        contentTypeIdentifier: "public.folder"
+        contentTypeIdentifier: "public.folder",
+        issuedAt: latestIssuedAt { _ in true }
       )
     case .workingSet:
       return DriveNode(
@@ -154,7 +155,8 @@ public struct DriveTree: Sendable, Equatable {
         parent: .root,
         filename: name,
         isDirectory: true,
-        contentTypeIdentifier: "public.folder"
+        contentTypeIdentifier: "public.folder",
+        issuedAt: latestIssuedAt { $0.workspaceId == workspaceId }
       )
     case .issuer(let workspaceId, let issuerId):
       guard let item = items.first(where: { $0.workspaceId == workspaceId && $0.issuerId == issuerId }),
@@ -165,7 +167,8 @@ public struct DriveTree: Sendable, Equatable {
         parent: .workspace(workspaceId),
         filename: name,
         isDirectory: true,
-        contentTypeIdentifier: "public.folder"
+        contentTypeIdentifier: "public.folder",
+        issuedAt: latestIssuedAt { $0.workspaceId == workspaceId && $0.issuerId == issuerId }
       )
     case .directory(let workspaceId, let issuerId, let relative):
       guard let filename = relative.split(separator: "/").last.map(String.init) else { return nil }
@@ -181,7 +184,11 @@ public struct DriveTree: Sendable, Equatable {
         parent: parent,
         filename: filename,
         isDirectory: true,
-        contentTypeIdentifier: "public.folder"
+        contentTypeIdentifier: "public.folder",
+        issuedAt: latestIssuedAt {
+          $0.workspaceId == workspaceId && $0.issuerId == issuerId
+            && $0.layoutRelPath.hasPrefix(relative + "/")
+        }
       )
     case .file(let invoiceId, let kind):
       guard let item = item(invoiceId: invoiceId),
@@ -205,6 +212,11 @@ public struct DriveTree: Sendable, Equatable {
         issuedAt: item.issuedAt
       )
     }
+  }
+
+  /// Folders show their newest invoice's date; without one Finder shows 1. 1. 1970.
+  func latestIssuedAt(where matches: (DriveIndexItem) -> Bool) -> Date? {
+    items.filter(matches).compactMap(\.issuedAt).max()
   }
 
   public func children(of parent: DriveItemID) -> [DriveNode] {

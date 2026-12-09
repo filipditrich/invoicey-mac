@@ -86,13 +86,6 @@ enum FileProviderDomainRegistration {
     try await signalWorkingSet()
   }
 
-  static func reimportRoot() async throws {
-    guard let manager = manager() else {
-      return
-    }
-    try await manager.reimportItems(below: .rootContainer)
-  }
-
   static func isDomainPresent() async throws -> Bool {
     let domains = try await NSFileProviderManager.domains()
     return domains.contains { $0.identifier.rawValue == DriveConstants.fileProviderDomainId }

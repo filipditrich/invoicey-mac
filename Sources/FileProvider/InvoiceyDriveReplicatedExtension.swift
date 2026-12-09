@@ -74,6 +74,10 @@ public final class InvoiceyDriveReplicatedExtension: NSObject, NSFileProviderRep
     for containerItemIdentifier: NSFileProviderItemIdentifier,
     request: NSFileProviderRequest
   ) throws -> any NSFileProviderEnumerator {
+    if containerItemIdentifier == .trashContainer {
+      /** a failing trash enumeration stalls the disk import after every app update */
+      return EmptyTrashEnumerator()
+    }
     guard let id = DriveItemIdentifierMap.driveID(from: containerItemIdentifier) else {
       throw NSFileProviderError(.noSuchItem)
     }
@@ -292,5 +296,24 @@ public final class InvoiceyDriveReplicatedExtension: NSObject, NSFileProviderRep
       code: NSFeatureUnsupportedError,
       userInfo: [NSLocalizedDescriptionKey: error.localizedDescription]
     )
+  }
+}
+
+/// The Drive never holds trashed items; Finder deletes are local only.
+final class EmptyTrashEnumerator: NSObject, NSFileProviderEnumerator {
+  static let anchor = NSFileProviderSyncAnchor(Data("empty-trash".utf8))
+
+  func invalidate() {}
+
+  func enumerateItems(for observer: NSFileProviderEnumerationObserver, startingAt page: NSFileProviderPage) {
+    observer.finishEnumerating(upTo: nil)
+  }
+
+  func enumerateChanges(for observer: NSFileProviderChangeObserver, from anchor: NSFileProviderSyncAnchor) {
+    observer.finishEnumeratingChanges(upTo: Self.anchor, moreComing: false)
+  }
+
+  func currentSyncAnchor(completionHandler: @escaping (NSFileProviderSyncAnchor?) -> Void) {
+    completionHandler(Self.anchor)
   }
 }

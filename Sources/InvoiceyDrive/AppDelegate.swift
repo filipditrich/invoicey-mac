@@ -199,7 +199,12 @@ final class StatusItemController: NSObject {
 
   func openDrive() async {
     if let url = await FileProviderDomainRegistration.userVisibleRootURL() {
-      NSWorkspace.shared.open(url)
+      /** the File Provider root is security-scoped; without access Finder answers permErr (-54) */
+      let scoped = url.startAccessingSecurityScopedResource()
+      _ = try? await NSWorkspace.shared.open(url, configuration: NSWorkspace.OpenConfiguration())
+      if scoped {
+        url.stopAccessingSecurityScopedResource()
+      }
       return
     }
     if let url = (try? configStore?.load())?.explicitMirrorURL {
@@ -415,7 +420,6 @@ final class StatusItemController: NSObject {
       lastFileProviderError = message
     case .added, .alreadyPresent:
       lastFileProviderError = nil
-      try? await FileProviderDomainRegistration.reimportRoot()
     case .removed, .idleUnpaired, .skippedNotBundled:
       lastFileProviderError = paired ? lastFileProviderError : nil
     }
