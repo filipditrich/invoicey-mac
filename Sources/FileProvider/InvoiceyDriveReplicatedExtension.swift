@@ -149,7 +149,7 @@ public final class InvoiceyDriveReplicatedExtension: NSObject, NSFileProviderRep
       parent: itemTemplate.parentItemIdentifier,
       filename: itemTemplate.filename,
       contents: url,
-      unknown: DriveError.dropInsIgnored,
+      unknown: NSFileProviderError(.excludedFromSync),
       completionHandler: completionHandler
     )
   }
@@ -171,7 +171,7 @@ public final class InvoiceyDriveReplicatedExtension: NSObject, NSFileProviderRep
       parent: item.parentItemIdentifier,
       filename: item.filename,
       contents: newContents,
-      unknown: DriveError.readOnlyReplica,
+      unknown: Self.unsupported(DriveError.readOnlyReplica),
       completionHandler: completionHandler
     )
   }
@@ -194,7 +194,7 @@ public final class InvoiceyDriveReplicatedExtension: NSObject, NSFileProviderRep
     parent: NSFileProviderItemIdentifier,
     filename: String,
     contents: URL?,
-    unknown: DriveError,
+    unknown: any Error,
     completionHandler: @escaping (
       NSFileProviderItem?, NSFileProviderItemFields, Bool, (any Error)?
     ) -> Void
@@ -219,7 +219,7 @@ public final class InvoiceyDriveReplicatedExtension: NSObject, NSFileProviderRep
         {
           self.completeKnownItem(node, contents: contents, handler: handler.value)
         } else {
-          handler.value(nil, [], false, Self.unsupported(unknown))
+          handler.value(nil, [], false, unknown)
         }
       } catch {
         handler.value(nil, [], false, error)

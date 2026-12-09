@@ -80,7 +80,8 @@ public struct DriveIndexCache: Sendable {
   }
 
   var snapshotURL: URL {
-    directory.appendingPathComponent("index-cache.json", isDirectory: false)
+    /** v2: an older app's cache lacks byte sizes, and its ETag would answer 304 */
+    directory.appendingPathComponent("index-cache-v2.json", isDirectory: false)
   }
 
   var lockURL: URL {

@@ -27,5 +27,5 @@ import InvoiceyDriveCore
 /// - Tree is `workspaceName/issuerName/{layoutRelPath}` from the server index.
 /// - File color tags come from index `displayStatus` (`tagData`); status is not in the filename.
 /// - Finder delete does not cancel the invoice; the next enumerate restores the item.
-/// - Drop-in create is rejected (`DriveError.dropInsIgnored`).
+/// - Drop-ins stay on disk but are excluded from sync (`excludedFromSync`).
 /// - Cancel only on the web.

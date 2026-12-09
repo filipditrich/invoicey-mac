@@ -86,4 +86,21 @@ struct DriveIndexCacheTests {
     #expect(http.requests.count == 2)
     #expect(http.requests[1].value(forHTTPHeaderField: "If-None-Match") == "\"drv1-a\"")
   }
+
+  @Test func cacheFromAnOlderAppIsNotRevalidated() async throws {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    let legacy = #"{"etag":"\"drv1-old\"","index":{"generatedAt":"2026-09-28T09:00:00Z","items":[]},"fetchedAt":"2026-09-28T09:00:00Z"}"#
+    try Data(legacy.utf8).write(to: dir.appendingPathComponent("index-cache.json"))
+    let http = ScriptedDriveHTTP(steps: [(200, ["ETag": "\"drv1-new\""], emptyIndex)])
+    let client = DriveClient(
+      baseURL: URL(string: "https://invoicey.app")!,
+      token: "device"
+    ) { request in
+      try await http.send(request)
+    }
+    let cache = DriveIndexCache(directory: dir, pollInterval: DriveConstants.pollInterval)
+    _ = try await cache.fetch(client: client, force: true, now: Date(timeIntervalSince1970: 1_700_000_000))
+    #expect(http.requests.first?.value(forHTTPHeaderField: "If-None-Match") == nil)
+  }
 }

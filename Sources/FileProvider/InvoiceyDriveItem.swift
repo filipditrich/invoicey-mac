@@ -84,10 +84,10 @@ public final class InvoiceyDriveItem: NSObject, NSFileProviderItem {
   }
 
   public static func version(for node: DriveNode, downloadedSize: Int? = nil) -> NSFileProviderItemVersion {
-    /** epoch invalidates 0-byte snapshots created before shouldFetchContent */
-    let epoch = "2"
+    /** epoch 3 plus the server size replace 0-byte copies materialized before sizes existed */
+    let epoch = "3"
     let hash = node.sha256.flatMap { $0.isEmpty ? nil : $0 } ?? "dir:\(node.id.rawValue)"
-    let contentSeed = "\(hash)|\(epoch)"
+    let contentSeed = "\(hash)|\(node.byteSize ?? 0)|\(epoch)"
     let metadataSeed = "\(node.id.rawValue)|\(node.filename)|\(downloadedSize ?? 0)|\(epoch)"
     return NSFileProviderItemVersion(
       contentVersion: Data(contentSeed.utf8),

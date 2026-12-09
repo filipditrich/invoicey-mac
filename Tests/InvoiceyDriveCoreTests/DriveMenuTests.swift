@@ -46,4 +46,12 @@ struct FileProviderDomainPolicyTests {
     #expect(!FileProviderDomainPolicy.needsRemove(paired: true, domainPresent: true))
     #expect(!FileProviderDomainPolicy.needsRemove(paired: false, domainPresent: false))
   }
+
+  @Test func resetsAnOldDomainOnceAndNeverAgain() {
+    let current = FileProviderDomainPolicy.resetEpoch
+    #expect(FileProviderDomainPolicy.needsReset(paired: true, domainPresent: true, appliedEpoch: current - 1))
+    #expect(!FileProviderDomainPolicy.needsReset(paired: true, domainPresent: true, appliedEpoch: current))
+    #expect(!FileProviderDomainPolicy.needsReset(paired: true, domainPresent: false, appliedEpoch: 0))
+    #expect(!FileProviderDomainPolicy.needsReset(paired: false, domainPresent: true, appliedEpoch: 0))
+  }
 }

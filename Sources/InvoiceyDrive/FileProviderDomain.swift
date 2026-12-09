@@ -38,6 +38,14 @@ enum FileProviderDomainRegistration {
         try await signalWorkingSet()
         return .added
       }
+      if FileProviderDomainPolicy.needsReset(
+        paired: paired,
+        domainPresent: present,
+        appliedEpoch: UserDefaults.standard.integer(forKey: resetEpochKey)
+      ) {
+        try await resetDomain(domain)
+        return .added
+      }
       if FileProviderDomainPolicy.needsRemove(paired: paired, domainPresent: present) {
         try await NSFileProviderManager.remove(domain)
         return .removed
@@ -67,36 +75,15 @@ enum FileProviderDomainRegistration {
     try await manager.signalEnumerator(for: .rootContainer)
   }
 
-  /// Turns materialized 0-byte invoice copies back into placeholders. macOS
-  /// treats them as downloaded and never asks the extension for the bytes, so
-  /// a reimport or version bump alone leaves them empty. Returns how many it evicted.
-  @discardableResult
-  static func evictEmptyCopies(in tree: DriveTree) async -> Int {
-    guard isBundledApp, let manager = manager() else {
-      return 0
-    }
-    var evicted = 0
-    for file in tree.allFiles() {
-      let identifier = NSFileProviderItemIdentifier(file.id.rawValue)
-      guard let url = try? await manager.getUserVisibleURL(for: identifier) else {
-        continue
-      }
-      let scoped = url.startAccessingSecurityScopedResource()
-      defer {
-        if scoped {
-          url.stopAccessingSecurityScopedResource()
-        }
-      }
-      guard let copy = LocalCopy.inspect(url),
-        FileProviderHydration.shouldEvictEmptyCopy(copy)
-      else {
-        continue
-      }
-      if (try? await manager.evictItem(identifier: identifier)) != nil {
-        evicted += 1
-      }
-    }
-    return evicted
+  static let resetEpochKey = "fileProviderResetEpoch"
+
+  /// Rebuilds the domain so macOS drops stale items and stuck jobs. Files the
+  /// user added locally are kept; every invoice comes back as a placeholder.
+  static func resetDomain(_ domain: NSFileProviderDomain) async throws {
+    _ = try await NSFileProviderManager.remove(domain, mode: .preserveDirtyUserData)
+    try await addDomain(domain)
+    UserDefaults.standard.set(FileProviderDomainPolicy.resetEpoch, forKey: resetEpochKey)
+    try await signalWorkingSet()
   }
 
   static func reimportRoot() async throws {

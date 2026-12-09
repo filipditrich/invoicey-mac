@@ -16,7 +16,6 @@ public enum DriveError: Error, LocalizedError, Sendable, Equatable {
   case absolutePath
   case emptyPath
   case invalidPathComponent(String)
-  case dropInsIgnored
   case readOnlyReplica
   case usage(String)
 
@@ -52,8 +51,6 @@ public enum DriveError: Error, LocalizedError, Sendable, Equatable {
       return "Path is empty after sanitizing."
     case .invalidPathComponent(let name):
       return "Invalid path component: \(name)"
-    case .dropInsIgnored:
-      return "Invoicey Drive ignores files dropped in from Finder."
     case .readOnlyReplica:
       return "Invoicey Drive is a read-only replica. Cancel invoices on the web."
     case .usage(let message):
