@@ -58,11 +58,11 @@ public final class InvoiceyDriveItem: NSObject, NSFileProviderItem {
       self.isDownloaded = true
     } else if node.fileKind == .pdf {
       self.contentType = .pdf
-      self.documentSize = downloadedSize.map { NSNumber(value: $0) }
+      self.documentSize = (downloadedSize ?? node.byteSize).map { NSNumber(value: $0) }
       self.isDownloaded = downloadedSize != nil
     } else {
       self.contentType = UTType(filenameExtension: "isdoc") ?? .xml
-      self.documentSize = downloadedSize.map { NSNumber(value: $0) }
+      self.documentSize = (downloadedSize ?? node.byteSize).map { NSNumber(value: $0) }
       self.isDownloaded = downloadedSize != nil
     }
     self.capabilities = node.isDirectory

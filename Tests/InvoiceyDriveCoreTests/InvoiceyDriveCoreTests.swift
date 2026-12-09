@@ -400,3 +400,37 @@ struct FinderStatusLabelTests {
     #expect(result.generatedAt == generatedAt)
   }
 }
+
+struct DriveByteSizeTests {
+  func tree(sizeField: String) throws -> DriveTree {
+    let json = """
+      {"generatedAt":"2026-12-09T10:00:00Z","items":[{
+        "invoiceId":"inv-103","workspaceId":"ws","issuerId":"iss",
+        "workspaceName":"Filip","issuerName":"Ing. Filip Ditrich",
+        "layoutRelPath":"2026/faktura_103.pdf","pdfSha256":"","isdocSha256":"",
+        "hasIsdoc":false,"includeIsdoc":false,"issuedAt":"2026-01-31T10:00:00Z",
+        "docType":"invoice"\(sizeField)}]}
+      """
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+    return DriveTree(index: try decoder.decode(DriveIndex.self, from: Data(json.utf8)))
+  }
+
+  @Test func pdfNodeCarriesTheServerSize() throws {
+    let node = try tree(sizeField: #","pdfByteSize":575292"#)
+      .node(for: .file(invoiceId: "inv-103", kind: .pdf))
+    #expect(node?.byteSize == 575_292)
+  }
+
+  @Test func oldServersWithoutSizesStillDecode() throws {
+    let node = try tree(sizeField: "").node(for: .file(invoiceId: "inv-103", kind: .pdf))
+    #expect(node != nil)
+    #expect(node?.byteSize == nil)
+  }
+
+  @Test func zeroSizeIsTreatedAsUnknown() throws {
+    let node = try tree(sizeField: #","pdfByteSize":0"#)
+      .node(for: .file(invoiceId: "inv-103", kind: .pdf))
+    #expect(node?.byteSize == nil)
+  }
+}

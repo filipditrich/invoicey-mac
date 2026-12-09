@@ -67,6 +67,38 @@ enum FileProviderDomainRegistration {
     try await manager.signalEnumerator(for: .rootContainer)
   }
 
+  /// Turns materialized 0-byte invoice copies back into placeholders. macOS
+  /// treats them as downloaded and never asks the extension for the bytes, so
+  /// a reimport or version bump alone leaves them empty. Returns how many it evicted.
+  @discardableResult
+  static func evictEmptyCopies(in tree: DriveTree) async -> Int {
+    guard isBundledApp, let manager = manager() else {
+      return 0
+    }
+    var evicted = 0
+    for file in tree.allFiles() {
+      let identifier = NSFileProviderItemIdentifier(file.id.rawValue)
+      guard let url = try? await manager.getUserVisibleURL(for: identifier) else {
+        continue
+      }
+      let scoped = url.startAccessingSecurityScopedResource()
+      defer {
+        if scoped {
+          url.stopAccessingSecurityScopedResource()
+        }
+      }
+      guard let copy = LocalCopy.inspect(url),
+        FileProviderHydration.shouldEvictEmptyCopy(copy)
+      else {
+        continue
+      }
+      if (try? await manager.evictItem(identifier: identifier)) != nil {
+        evicted += 1
+      }
+    }
+    return evicted
+  }
+
   static func reimportRoot() async throws {
     guard let manager = manager() else {
       return

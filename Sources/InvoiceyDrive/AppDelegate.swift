@@ -371,6 +371,7 @@ final class StatusItemController: NSObject {
       }
       lastCounts = result
       try? await FileProviderDomainRegistration.signalWorkingSet()
+      await FileProviderDomainRegistration.evictEmptyCopies(in: DriveTree(index: index))
       if result.failed > 0 {
         lastStatusLine = "Sync finished with errors"
       } else {

@@ -56,6 +56,30 @@ struct FileProviderHydrationTests {
     )
   }
 
+  @Test func evictsMaterializedEmptyCopies() {
+    #expect(FileProviderHydration.shouldEvictEmptyCopy(LocalCopy(isDataless: false, byteSize: 0)))
+  }
+
+  @Test func keepsDownloadedInvoices() {
+    #expect(!FileProviderHydration.shouldEvictEmptyCopy(LocalCopy(isDataless: false, byteSize: 575_292)))
+  }
+
+  @Test func leavesPlaceholdersAlone() {
+    #expect(!FileProviderHydration.shouldEvictEmptyCopy(LocalCopy(isDataless: true, byteSize: 0)))
+  }
+
+  @Test func inspectsRegularFilesOnDisk() throws {
+    let empty = try writeTempFile(Data())
+    let pdf = try writeTempFile(Data("%PDF-1.4".utf8))
+    defer {
+      try? FileManager.default.removeItem(at: empty.deletingLastPathComponent())
+      try? FileManager.default.removeItem(at: pdf.deletingLastPathComponent())
+    }
+    #expect(LocalCopy.inspect(empty) == LocalCopy(isDataless: false, byteSize: 0))
+    #expect(LocalCopy.inspect(pdf) == LocalCopy(isDataless: false, byteSize: 8))
+    #expect(LocalCopy.inspect(empty.deletingLastPathComponent()) == nil)
+  }
+
   @Test func stagesUnderUniqueDirectory() {
     let root = URL(fileURLWithPath: "/tmp/fp", isDirectory: true)
     let first = FileProviderHydration.stagingFileURL(

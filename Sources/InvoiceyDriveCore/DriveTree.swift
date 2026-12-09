@@ -80,6 +80,8 @@ public struct DriveNode: Equatable, Sendable {
   public var invoiceId: String?
   public var fileKind: DriveFileKind?
   public var sha256: String?
+  /// Server-measured length, reported to Finder before the file is downloaded.
+  public var byteSize: Int?
   public var displayStatus: InvoiceDisplayStatus?
   public var contentTypeIdentifier: String
   public var issuedAt: Date?
@@ -92,6 +94,7 @@ public struct DriveNode: Equatable, Sendable {
     invoiceId: String? = nil,
     fileKind: DriveFileKind? = nil,
     sha256: String? = nil,
+    byteSize: Int? = nil,
     displayStatus: InvoiceDisplayStatus? = nil,
     contentTypeIdentifier: String,
     issuedAt: Date? = nil
@@ -103,6 +106,7 @@ public struct DriveNode: Equatable, Sendable {
     self.invoiceId = invoiceId
     self.fileKind = fileKind
     self.sha256 = sha256
+    self.byteSize = byteSize
     self.displayStatus = displayStatus
     self.contentTypeIdentifier = contentTypeIdentifier
     self.issuedAt = issuedAt
@@ -195,6 +199,7 @@ public struct DriveTree: Sendable, Equatable {
         invoiceId: invoiceId,
         fileKind: kind,
         sha256: kind == .pdf ? item.pdfSha256 : item.isdocSha256,
+        byteSize: (kind == .pdf ? item.pdfByteSize : item.isdocByteSize).flatMap { $0 > 0 ? $0 : nil },
         displayStatus: item.displayStatus,
         contentTypeIdentifier: kind == .pdf ? "com.adobe.pdf" : "public.xml",
         issuedAt: item.issuedAt

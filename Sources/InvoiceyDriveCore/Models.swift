@@ -19,6 +19,9 @@ public struct DriveIndexItem: Codable, Sendable, Equatable, Identifiable {
   public var layoutRelPath: String
   public var pdfSha256: String
   public var isdocSha256: String
+  /// Stored artifact length; nil from servers that have not measured it yet.
+  public var pdfByteSize: Int?
+  public var isdocByteSize: Int?
   public var hasIsdoc: Bool
   public var includeIsdoc: Bool
   public var issuedAt: Date
@@ -40,7 +43,9 @@ public struct DriveIndexItem: Codable, Sendable, Equatable, Identifiable {
     includeIsdoc: Bool,
     issuedAt: Date,
     docType: String,
-    displayStatus: InvoiceDisplayStatus? = nil
+    displayStatus: InvoiceDisplayStatus? = nil,
+    pdfByteSize: Int? = nil,
+    isdocByteSize: Int? = nil
   ) {
     self.invoiceId = invoiceId
     self.workspaceId = workspaceId
@@ -55,6 +60,8 @@ public struct DriveIndexItem: Codable, Sendable, Equatable, Identifiable {
     self.issuedAt = issuedAt
     self.docType = docType
     self.displayStatus = displayStatus
+    self.pdfByteSize = pdfByteSize
+    self.isdocByteSize = isdocByteSize
   }
 
   public var shouldMaterializeIsdoc: Bool {
